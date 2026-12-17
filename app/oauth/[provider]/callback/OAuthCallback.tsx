@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import type { AuthProviderParam, OAuthIntent } from '@/lib/constants/oauth';
@@ -11,9 +11,15 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { OauthApi } from '@/lib/api/client/oauth';
 import Image from 'next/image';
 import StateMessage from '@/components/_common/stateMessage';
+import { useSocialAuth } from '@/lib/hooks/auth/useSocialAuth';
 
 const OAUTH_ERROR_MESSAGE =
   '현재 소셜 로그인을 이용할 수 없습니다. 나중에 다시 시도해 주세요.';
+
+function SocialLinkConfirmation() {
+  useSocialAuth({ addHistoryEntry: false });
+  return null;
+}
 
 export const OauthCallback = ({
   provider,
@@ -25,6 +31,7 @@ export const OauthCallback = ({
 
   const code = searchParams.get('code');
   const state = searchParams.get('state');
+  const [needsLink, setNeedsLink] = useState(false);
   const hasOAuthError = searchParams.has('error');
 
   const queryClient = useQueryClient();
@@ -48,7 +55,8 @@ export const OauthCallback = ({
     const runCallback = async () => {
       switch (intent.action) {
         case 'LOGIN': {
-          await requestOAuthLogin({ code, provider, router });
+          const result = await requestOAuthLogin({ code, provider, router });
+          if (result === 'NEED_LINK') setNeedsLink(true);
           break;
         }
 
@@ -159,6 +167,7 @@ export const OauthCallback = ({
         <div>
           {provider === 'google' ? '구글' : '카카오'} 로그인 처리 중입니다.
         </div>
+        {needsLink && <SocialLinkConfirmation />}
       </div>
     );
   }

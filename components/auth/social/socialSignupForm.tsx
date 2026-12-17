@@ -50,69 +50,74 @@ export default function SocialSignupForm() {
     },
   });
 
-  if (!signupData) return null;
+  if (signupData?.type !== 'NEED_SIGNUP') return null;
 
   return (
-    <form
-      className="flex flex-col gap-10"
-      onSubmit={handleSubmit(handleSignupSubmit)}
-    >
-      <div className="flex flex-col gap-7.5">
-        {/* 이메일 영역 */}
-        <SocialEmailSection email={signupData.email} />
+    <div className="container mx-auto max-w-120 px-10 pt-10 pb-21">
+      <h1 className="pb-10 text-center text-2xl font-bold max-md:hidden">
+        회원가입
+      </h1>
+      <form
+        className="flex flex-col gap-10"
+        onSubmit={handleSubmit(handleSignupSubmit)}
+      >
+        <div className="flex flex-col gap-7.5">
+          {/* 이메일 영역 */}
+          <SocialEmailSection email={signupData.email} />
 
-        {/* 닉네임 영역 */}
-        <NicknameSection
-          register={register}
-          errors={errors}
-          watch={watch}
-          trigger={trigger}
-          onNicknameVerified={setIsNicknameVerified}
-        />
-
-        {/* 프로필 소개글 */}
-        <div>
-          <label
-            htmlFor="introduction"
-            className="text-neutral-20 font-body text-sm font-medium"
-          >
-            프로필 소개글
-          </label>
-          <Textarea
-            id="introduction"
-            placeholder="한 줄 소개를 입력해주세요"
-            {...register('introduction')}
+          {/* 닉네임 영역 */}
+          <NicknameSection
+            register={register}
+            errors={errors}
+            watch={watch}
+            trigger={trigger}
+            onNicknameVerified={setIsNicknameVerified}
           />
-        </div>
-      </div>
 
-      {/* 이용 약관 영역 */}
-      <TermsSection errors={errors} watch={watch} setValue={setValue} />
-
-      <FixedBottomButton>
-        <Button
-          type="submit"
-          disabled={!isValid || !isNicknameVerified || isSubmitting}
-          className="w-full rounded-lg py-3 text-[16px] font-semibold md:py-4"
-          variant={
-            !isValid || !isNicknameVerified || isSubmitting
-              ? 'secondary'
-              : 'point'
-          }
-        >
-          {isSubmitting ? (
-            <Image
-              src={'/icon/loading.gif'}
-              alt="Loading"
-              width={20}
-              height={20}
-              unoptimized
+          {/* 프로필 소개글 */}
+          <div>
+            <label
+              htmlFor="introduction"
+              className="text-neutral-20 font-body text-sm font-medium"
+            >
+              프로필 소개글
+            </label>
+            <Textarea
+              id="introduction"
+              placeholder="한 줄 소개를 입력해주세요"
+              {...register('introduction')}
             />
-          ) : (
-            '회원가입'
-          )}
-        </Button>
-      </FixedBottomButton>
-    </form>
+          </div>
+        </div>
+
+        {/* 이용 약관 영역 */}
+        <TermsSection errors={errors} watch={watch} setValue={setValue} />
+
+        <FixedBottomButton>
+          <Button
+            type="submit"
+            disabled={!isValid || !isNicknameVerified || isSubmitting}
+            className="w-full rounded-lg py-3 text-[16px] font-semibold md:py-4"
+            variant={
+              !isValid || !isNicknameVerified || isSubmitting
+                ? 'secondary'
+                : 'point'
+            }
+          >
+            {isSubmitting ? (
+              <Image
+                src={'/icon/loading.gif'}
+                alt="Loading"
+                width={20}
+                height={20}
+                unoptimized
+              />
+            ) : (
+              '회원가입'
+            )}
+          </Button>
+        </FixedBottomButton>
+      </form>
+    </div>
   );
 }
