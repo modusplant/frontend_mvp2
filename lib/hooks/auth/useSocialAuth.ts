@@ -10,7 +10,7 @@ import { processSuccessfulAuth } from '@/lib/utils/auth/processSuccessfulAuth';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
-export function useSocialAuth() {
+export function useSocialAuth({ addHistoryEntry = true } = {}) {
   const router = useRouter();
   const { signupData, clearSignupData } = useSocialSignupStateStore();
   const login = useAuthStore((state) => state.login);
@@ -49,7 +49,7 @@ export function useSocialAuth() {
     // 브라우저 뒤로가기/앞으로가기
     const handlePopState = () => cancelConnect();
 
-    history.pushState(null, '', window.location.href);
+    if (addHistoryEntry) history.pushState(null, '', window.location.href);
     window.addEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('popstate', handlePopState);
 
@@ -57,7 +57,7 @@ export function useSocialAuth() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
     };
-  }, []);
+  }, [addHistoryEntry]);
 
   const handleLinkConfirm = useCallback(async () => {
     try {
@@ -96,23 +96,26 @@ export function useSocialAuth() {
   }, [router, clearSignupData, showModal]);
 
   useEffect(() => {
-    if (!signupData) return;
+    if (signupData?.type !== 'NEED_LINK') return;
 
-    if (signupData.type === 'NEED_LINK') {
-      showModal({
-        title: [
-          '기존 가입된 계정 중',
-          '동일한 이메일이 사용된 계정이 있습니다.',
-        ].join('\n'),
-        align: 'center',
-        shouldUseLineBreak: true,
-        description: `${PROVIDER_LABEL[signupData.provider]} 로그인 연동을 하시겠어요?`,
-        type: 'two-button',
-        buttonText: '연동하기',
-        onCancel: handleConnectCancel,
-        onConfirm: handleLinkConfirm,
-      });
-    }
+    showModal({
+      title: [
+        '기존 가입된 계정 중',
+        '동일한 이메일이 사용된 계정이 있습니다.',
+      ].join('\n'),
+      align: 'center',
+      shouldUseLineBreak: true,
+      description: `${PROVIDER_LABEL[signupData.provider]} 로그인 연동을 하시겠어요?`,
+      type: 'two-button',
+      buttonText: '연동하기',
+      onCancel: handleConnectCancel,
+      onConfirm: handleLinkConfirm,
+    });
+
+    return () => {
+      const { onConfirm, hideModal } = useModalStore.getState();
+      if (onConfirm === handleLinkConfirm) hideModal();
+    };
   }, [signupData, showModal, handleConnectCancel, handleLinkConfirm]);
 
   const handleSignupSubmit = async (data: SocialSignupFormValues) => {

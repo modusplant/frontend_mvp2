@@ -40,6 +40,8 @@ export const requestOAuthLogin = async ({
       useSocialSignupStateStore
         .getState()
         .setSignupData({ email, nickname, type, provider });
+      if (type === 'NEED_LINK') return type;
+
       router.replace('/signup/social');
     }
   } catch (error) {
